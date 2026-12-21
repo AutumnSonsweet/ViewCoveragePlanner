@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <!--csp-->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>视角覆盖规划器</title>
+    <meta name="description" content="为三维模型规划相机位置，并报告哪些表面没有拍到。" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/ui/style.css" />
+  </head>
+  <body>
+    <div class="menubar" id="menubar" role="menubar" data-t-label="page.menu" aria-label="菜单"></div>
+    <button type="button" class="language" id="language" lang="en">English</button>
+    <div class="toolbar" id="toolbar" role="toolbar" data-t-label="page.toolbar" aria-label="工具栏"></div>
+
+    <main class="main" id="main">
+      <div class="dock left" id="left">
+        <h2 class="title"><button type="button" class="fold" id="tree-title" data-dock="left" aria-controls="tree" data-t="page.workspace">工作区</button></h2>
+        <div class="tree" id="tree" role="tree" aria-labelledby="tree-title" tabindex="0"></div>
+        <div class="split row" data-split="tree" role="separator" aria-valuenow="0" aria-orientation="horizontal" data-t-label="page.workspaceHeight" aria-label="工作区高度" tabindex="0"></div>
+        <h2 class="title"><button type="button" class="fold" id="form-title" data-dock="left" aria-controls="form" data-t="page.parameters">规划参数</button></h2>
+        <form class="form" id="form" novalidate autocomplete="off">
+          <div class="g">
+            <label for="f-preset" data-t="page.preset">预设</label>
+            <select class="in" id="f-preset"></select>
+            <select class="in goal" id="f-goal" data-t-label="page.goal" aria-label="优化目标">
+              <option value="views" data-t="page.goalViews">固定相机数</option>
+              <option value="coverage" data-t="page.goalCoverage">目标覆盖率</option>
+            </select>
+            <span class="in" data-field="views"><input inputmode="numeric" data-t-label="page.views" aria-label="相机数" /></span>
+            <span class="in" data-field="coverage"><input inputmode="decimal" data-t-label="page.coverage" aria-label="目标覆盖率，百分比" /><i>%</i></span>
+            <label for="f-incidence" data-t="page.maxIncidence">最大入射角</label>
+            <span class="in" data-field="maxIncidence"><input id="f-incidence" inputmode="decimal" /><i>°</i></span>
+          </div>
+
+          <div class="part">
+            <div class="head">
+              <label class="rd" data-t="page.limited"><input type="checkbox" id="f-limited" /> 限制相机位置</label>
+              <button type="button" class="fold" id="limits-fold" aria-controls="limits" data-t-label="page.limits" aria-label="相机位置的限制"><span id="limits-now"></span></button>
+            </div>
+            <p class="hint" id="free-hint"></p>
+            <div id="limits">
+              <div class="g">
+                <label class="rd" data-t="page.elevation"><input type="checkbox" data-limit="elevation" /> 俯仰角</label>
+                <span class="in range" data-field="elevation">
+                  <input inputmode="text" data-t-label="page.elevationFrom" aria-label="俯仰角下限，度" /><i>° ~</i><input inputmode="text" data-t-label="page.elevationTo" aria-label="俯仰角上限，度" /><i>°</i>
+                </span>
+                <label class="rd" data-t="page.azimuth"><input type="checkbox" data-limit="azimuth" /> 方位角</label>
+                <span class="in range" data-field="azimuth">
+                  <input inputmode="text" data-t-label="page.azimuthFrom" aria-label="方位角起点，度" /><i>° ~</i><input inputmode="text" data-t-label="page.azimuthTo" aria-label="方位角终点，度" /><i>°</i>
+                </span>
+                <label class="rd" data-t="page.distance"><input type="checkbox" data-limit="distance" /> 拍摄距离</label>
+                <span class="in range" data-field="distance">
+                  <input inputmode="decimal" data-t-label="page.distanceFrom" aria-label="拍摄距离下限，R" /><i>~</i><input inputmode="decimal" data-t-label="page.distanceTo" aria-label="拍摄距离上限，R" /><i>R</i>
+                </span>
+              </div>
+              <p class="hint" id="distance-hint"></p>
+            </div>
+          </div>
+
+          <div class="part" id="more">
+            <div class="head">
+              <button type="button" class="fold" id="more-fold" aria-controls="more-body" data-t="page.advanced">高级<span id="more-changed"></span></button>
+              <button type="button" class="link" id="more-reset" data-t="page.reset">恢复默认</button>
+            </div>
+            <div class="g" id="more-body">
+              <label class="rd wide" data-of="exact" data-t="page.exact"><input type="checkbox" id="f-exact" /> 补满相机数</label>
+              <label for="f-of" data-of="of" data-t="page.of">计算范围</label>
+              <select class="in" id="f-of" data-of="of">
+                <option value="exterior" data-t="page.ofExterior">外表面</option>
+                <option value="reachable" data-t="page.ofReachable">当前限制下可拍的面</option>
+                <option value="all" data-t="page.ofAll">全部表面</option>
+              </select>
+              <label for="f-max-views" data-of="maxViews" data-t="page.maxViews">相机数上限</label>
+              <span class="in" data-field="maxViews"><input id="f-max-views" inputmode="numeric" /></span>
+              <label for="f-rule" data-of="limitIncidence" data-t="page.rule">可见性判据</label>
+              <select class="in" id="f-rule">
+                <option value="no" data-t="page.ruleSight">入镜且无遮挡</option>
+                <option value="yes" data-t="page.ruleIncidence">入镜、无遮挡，限入射角</option>
+              </select>
+              <label for="f-transparent" data-of="transparent" data-t="page.transparent">透明材质</label>
+              <select class="in" id="f-transparent">
+                <option value="opaque" data-t="page.transparentOpaque">视为不透明</option>
+                <option value="ignore" data-t="page.transparentIgnore">忽略</option>
+              </select>
+              <label for="f-fov" data-of="fov" data-t="page.fov">视场角 FOV</label>
+              <span class="in" data-field="fov"><input id="f-fov" inputmode="decimal" /><i>°</i></span>
+              <label class="rd wide" data-of="frameAll" data-t="page.frameAll"><input type="checkbox" id="f-frame-all" /> 每张图都包含整个模型</label>
+              <label class="rd wide" data-of="cavities" data-t="page.cavities"><input type="checkbox" id="f-cavities" /> 允许相机进入空腔</label>
+              <label for="f-sides" data-of="sides" data-t="page.sides">计入的面</label>
+              <select class="in" id="f-sides">
+                <option value="front" data-t="page.sidesFront">正面</option>
+                <option value="either" data-t="page.sidesEither">正面或反面</option>
+                <option value="both" data-t="page.sidesBoth">正反面分别计算</option>
+              </select>
+              <span class="lb" data-of="resolution" data-t="page.resolution">图像尺寸</span>
+              <span class="in range" data-field="resolution">
+                <input inputmode="numeric" data-t-label="page.width" aria-label="图像宽度，像素" /><i>×</i><input inputmode="numeric" data-t-label="page.height" aria-label="图像高度，像素" /><i data-t="page.pixels">像素</i>
+              </span>
+              <label for="f-density" data-of="minDensity" data-t="page.density">像素密度 ≥</label>
+              <span class="in" data-field="minDensity"><input id="f-density" inputmode="decimal" /><i data-t="page.pixelsPerR">像素/R</i></span>
+              <label for="f-candidates" data-of="candidates" data-t="page.candidates">候选相机</label>
+              <span class="in" data-field="candidates"><input id="f-candidates" inputmode="numeric" /></span>
+              <label for="f-samples" data-of="samples" data-t="page.samples">采样点</label>
+              <span class="in" data-field="samples"><input id="f-samples" inputmode="numeric" /></span>
+              <label for="f-check" data-of="checkSamples" data-t="page.checkSamples">验证采样点</label>
+              <span class="in" data-field="checkSamples"><input id="f-check" inputmode="numeric" /></span>
+              <label for="f-seed" data-of="seed" data-t="page.seed">随机种子</label>
+              <span class="in" data-field="seed"><input id="f-seed" inputmode="numeric" /></span>
+            </div>
+          </div>
+
+          <div class="start">
+            <button type="submit" class="go" id="start" data-t="commands.start">开始规划</button>
+          </div>
+          <div class="field-error" id="field-error" role="alert" hidden></div>
+        </form>
+      </div>
+      <div class="split col" data-split="left" role="separator" aria-valuenow="0" aria-orientation="vertical" data-t-label="page.leftWidth" aria-label="左栏宽度" tabindex="0"></div>
+
+      <div class="center">
+        <div class="tabs" id="tabs" role="tablist">
+          <button type="button" role="tab" id="tab-model" aria-selected="true" aria-controls="view" data-t="page.model">模型</button>
+          <button type="button" role="tab" id="tab-camera" aria-selected="false" aria-controls="view" disabled>相机视图</button>
+        </div>
+        <div class="view" id="view" role="tabpanel" aria-labelledby="tab-model">
+          <div class="canvas" id="canvas"></div>
+          <div class="legend" id="legend" hidden>
+            <span data-t="page.overlap">覆盖次数</span>
+            <div class="scale missed"><i></i><span>0</span></div>
+            <div class="scale seen"><i></i><span>1</span><span>2</span><span>3</span><span>4+</span></div>
+          </div>
+          <div class="note" id="note" hidden></div>
+          <div class="pair up" id="up" role="radiogroup" data-t-label="page.upAxis" aria-label="朝上的轴" hidden>
+            <span data-t="page.up">朝上</span>
+            <label><input type="radio" name="up" value="y" />Y</label>
+            <label><input type="radio" name="up" value="z" />Z</label>
+          </div>
+          <p class="keys" id="keys">左键旋转　滚轮缩放　右键平移　单击选择相机</p>
+          <div class="empty" id="empty" hidden>
+            <p data-t="page.dropHere">把模型文件拖到这里，或</p>
+            <button type="button" class="go" data-command="import" data-t="commands.import">导入模型</button>
+            <p class="hint">GLB、glTF、OBJ、PLY、STL</p>
+          </div>
+          <div class="progress" id="progress" role="status" hidden>
+            <b id="progress-title"></b>
+            <div class="bar"><i id="progress-bar"></i></div>
+            <span class="step" id="progress-step"></span>
+            <span class="time" id="progress-time"></span>
+            <button type="button" class="btn" data-command="cancel" data-t="cancel">取消</button>
+          </div>
+        </div>
+        <div class="split row" data-split="table" role="separator" aria-valuenow="0" aria-orientation="horizontal" data-t-label="page.tableHeight" aria-label="相机表高度" tabindex="0"></div>
+        <section class="table" id="table-pane">
+          <h2 class="title"><button type="button" class="fold" id="table-title" data-dock="bottom" aria-controls="table" data-t="page.cameras">相机</button><span class="pair" id="listed" role="radiogroup" data-t-label="page.listedAs" aria-label="显示方式"><label data-t="page.list"><input type="radio" name="listed" value="list" />列表</label><label data-t="page.shots"><input type="radio" name="listed" value="shots" />缩略图</label></span></h2>
+          <div class="scroll" id="table" role="region" data-t-label="page.cameraList" aria-label="相机列表" tabindex="0"></div>
+        </section>
+      </div>
+      <div class="split col" data-split="right" role="separator" aria-valuenow="0" aria-orientation="vertical" data-t-label="page.rightWidth" aria-label="右栏宽度" tabindex="0"></div>
+
+      <aside class="dock right" id="right">
+        <h2 class="title"><button type="button" class="fold" id="result-title" data-dock="right" aria-controls="result-pane" data-t="page.result">结果</button></h2>
+        <div class="pane" id="result-pane">
+          <div class="result" id="result"></div>
+          <div class="next" id="next">
+            <button type="button" class="go" data-command="export" data-t="commands.export">导出相机参数</button>
+            <button type="button" class="btn" data-command="render" data-t="commands.render">批量渲染</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="status" id="status">
+      <span class="tip" id="tip"></span>
+    </footer>
+
+    <div class="drop" id="drop" hidden><p data-t="page.letGo">松开鼠标，导入模型</p></div>
+    <input type="file" id="file" multiple hidden accept=".glb,.gltf,.obj,.ply,.stl,.bin,.png,.jpg,.jpeg,.webp,.ktx2,.mtl,.json" />
+    <input type="file" id="plan-file" hidden accept=".json" />
+    <dialog class="dialog" id="dialog"></dialog>
+    <noscript>此页面需要启用 JavaScript。This page needs JavaScript.</noscript>
+    <script type="module" src="./src/ui/main.ts"></script>
+  </body>
+</html>

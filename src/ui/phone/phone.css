@@ -1,0 +1,656 @@
+/* The page too narrow for its columns. What can be pressed is 44 px high; only the panels scroll. */
+
+:root[data-phone] {
+  --high: 44px;
+  --edge: 12px;
+}
+
+[data-phone] body {
+  display: block;
+  position: fixed;
+  inset: 0;
+  height: auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* What the large page has round the panels, and what only this one has over the model. */
+:root:not([data-phone]) :is(.phone-share, .phone-step),
+[data-phone] :is(.menubar, .toolbar, .main, .status, body > .language, .keys, .empty p) {
+  display: none;
+}
+
+.phone {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The line on top */
+
+.phone-top {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  height: 49px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.phone-top > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-left: var(--edge);
+}
+
+.phone-top :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-top span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.phone-top .bad {
+  color: var(--bad);
+}
+
+.phone-menu {
+  width: 52px;
+  border: 0;
+  background: none;
+}
+
+.phone-menu svg {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+  fill: none;
+  stroke: #333;
+  stroke-width: 1.2;
+}
+
+/* The view */
+
+.stage {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #fff;
+}
+
+.phone .legend,
+.phone-share {
+  top: 8px;
+}
+
+.phone .legend {
+  left: 8px;
+  gap: 6px;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+/* On a ground of its own, as the legend has: the lines of the cameras pass under it. */
+.phone-share {
+  position: absolute;
+  right: 6px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  background: #ffffffe6;
+  text-align: right;
+  pointer-events: none;
+}
+
+.phone-share b {
+  display: block;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-share span {
+  font-size: 12px;
+}
+
+.phone-step {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Below what a camera sees, not over it. */
+[data-phone] .view.through {
+  background: #d4d4d4;
+}
+
+[data-phone] .view.through .canvas {
+  bottom: 52px;
+}
+
+.phone-step .btn {
+  min-width: var(--high);
+  padding: 0 12px;
+  background: #f4f4f4;
+  white-space: nowrap;
+}
+
+.phone-step .swap {
+  padding: 0 8px;
+}
+
+.phone-step .btn:has(svg) {
+  padding: 0;
+}
+
+.phone-step svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+}
+
+.phone-step > span {
+  padding-left: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.phone .up {
+  right: 8px;
+  height: calc(var(--high) + 2px);
+}
+
+.phone .up label {
+  width: 40px;
+}
+
+/* Buttons and fields, for a finger */
+
+[data-phone] :is(.btn, .go) {
+  height: var(--high);
+  border-radius: 3px;
+  font-size: 15px;
+}
+
+[data-phone] .go {
+  font-weight: 600;
+}
+
+[data-phone] .link {
+  min-width: var(--high);
+  min-height: var(--high);
+}
+
+/* Smaller letters make iOS enlarge the page when a field is typed in. */
+[data-phone] .in {
+  height: var(--high);
+  font-size: 16px;
+}
+
+[data-phone] .in.n4 {
+  width: 72px;
+}
+
+[data-phone] .rd {
+  min-height: var(--high);
+  gap: 10px;
+}
+
+[data-phone] .rd input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+[data-phone] .g {
+  grid-template-columns: minmax(96px, 36%) minmax(0, 1fr);
+  gap: 8px;
+}
+
+[data-phone] #limits .g {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+[data-phone] .hint {
+  font-size: 13px;
+}
+
+[data-phone] button.fold {
+  height: var(--high);
+}
+
+.phone-actions,
+.phone-row {
+  display: flex;
+  gap: 8px;
+}
+
+.phone-actions > *,
+.phone-row > * {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.phone-actions {
+  flex: none;
+  padding: 8px var(--edge);
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.phone-actions > .go {
+  flex: 1.3;
+}
+
+/* Panels */
+
+.phone-scroll,
+.phone .result {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/* A long distance makes the list wider than the screen. */
+.phone .scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.phone-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.phone .form {
+  flex: none;
+  padding: var(--edge);
+  overflow: visible;
+}
+
+/* The buttons of the panels stand at the foot of the screen. */
+.phone .form > .start,
+.phone .next,
+.phone .title .fold {
+  display: none;
+}
+
+.phone .result {
+  padding: var(--edge);
+}
+
+.phone .cause {
+  margin: 0 calc(-1 * var(--edge));
+  padding: 0 var(--edge) 8px;
+}
+
+.phone .cause .name {
+  min-height: var(--high);
+}
+
+.phone-model {
+  padding-bottom: var(--edge);
+  border-bottom: 1px solid var(--line);
+}
+
+.phone .tree {
+  height: auto;
+  background: none;
+}
+
+.phone .tree div {
+  align-items: center;
+  min-height: 24px;
+  padding-right: var(--edge);
+}
+
+.phone .tree .remark {
+  align-items: baseline;
+}
+
+.phone .tree .fold,
+.phone .tree .given {
+  min-height: var(--high);
+}
+
+/* They have a place of their own here. */
+.phone .tree :is([data-fold="cameras"], [data-camera]) {
+  display: none;
+}
+
+.phone-row {
+  padding: 4px var(--edge) 0;
+}
+
+.phone .table {
+  height: auto;
+  min-height: 0;
+}
+
+.phone .table .title {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 52px;
+  padding: 0 var(--edge);
+  background: var(--panel);
+}
+
+.phone .table .pair {
+  position: static;
+  height: calc(var(--high) + 2px);
+}
+
+.phone .table .pair label {
+  padding: 0 16px;
+}
+
+.phone .table :is(th, td) {
+  height: 32px;
+  padding: 2px 4px;
+  font-size: 13px;
+}
+
+.phone .table td {
+  height: var(--high);
+}
+
+/* Three beside each other, with room for the whole of what is below them; across the whole width,
+   the pictures as wide as their cells. */
+.phone .shots {
+  --high: 96px;
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(104px, var(--high) * var(--aspect) + 10px), 1fr)
+    );
+}
+
+.phone .shot {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.phone .picture {
+  height: auto;
+  aspect-ratio: var(--aspect);
+}
+
+/* What went wrong, between the line on top and the rest: it covers nothing. */
+.phone .note {
+  position: static;
+  flex: none;
+  max-width: none;
+  padding: 2px 2px 2px var(--edge);
+  border-width: 0 0 1px;
+  background: #fff4f2;
+}
+
+.phone .note span {
+  flex: 1;
+}
+
+.phone .note:not(.error) {
+  display: none;
+}
+
+/* Boxes over the page */
+
+[data-phone] .close {
+  width: var(--high);
+  height: var(--high);
+  font-size: 22px;
+}
+
+.phone .progress {
+  top: 112px;
+  translate: -50% 0;
+  z-index: 8;
+}
+
+[data-phone] .dialog {
+  width: calc(100% - 24px);
+  min-width: 0;
+  max-height: calc(100% - 24px);
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+[data-phone] .dialog .g {
+  grid-template-columns: minmax(64px, max-content) minmax(0, 1fr);
+}
+
+[data-phone] .dialog .pick label {
+  display: flex;
+  align-items: center;
+  min-height: var(--high);
+}
+
+[data-phone] .dialog .pick input[type="radio"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+[data-phone] .dialog input[type="color"] {
+  width: 56px;
+  height: var(--high);
+}
+
+[data-phone] .dialog h2 {
+  font-size: 16px;
+}
+
+[data-phone] .dialog .actions button {
+  flex: 1;
+  height: var(--high);
+}
+
+.phone-items section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin-bottom: 10px;
+}
+
+.phone-items h3 {
+  grid-column: 1 / -1;
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.phone-items button {
+  min-height: var(--high);
+  padding: 0 10px;
+  border: 0;
+  background: #fff;
+  text-align: left;
+}
+
+.phone-items button[aria-pressed="true"] {
+  background: var(--select);
+}
+
+/* Buttons that choose a panel */
+
+.phone-tabs {
+  flex: none;
+  display: flex;
+}
+
+.phone-tabs button {
+  flex: 1;
+  height: var(--high);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+}
+
+.phone-tabs button[aria-selected="true"] {
+  color: var(--deep);
+  font-weight: 600;
+}
+
+/* The drawer over the model */
+
+.drawer-room {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.drawer-room .stage {
+  position: absolute;
+  inset: 0;
+}
+
+.drawer {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #a0a0a0;
+  background: var(--panel);
+  box-shadow: 0 -2px 8px #0002;
+}
+
+.drawer-head {
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  touch-action: none;
+  user-select: none;
+}
+
+.drawer-handle {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.drawer-handle::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 8px auto;
+  border-radius: 2px;
+  background: #9a9a9a;
+}
+
+.drawer-head .phone-tabs button[aria-selected="true"] {
+  box-shadow: inset 0 -3px var(--blue);
+}
+
+.drawer-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.drawer-body > * {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.drawer-body .table {
+  flex: 1;
+}
+
+/* As much to hit as a button. */
+.drawer-handle::after {
+  content: "";
+  position: absolute;
+  inset: -24px 0 0;
+}
+
+/* Too low for a row of buttons below what a camera sees: they go beside it. */
+@container (max-height: 300px) {
+  .view.through .canvas {
+    bottom: 0;
+    left: 108px;
+  }
+
+  .view.through .phone-step {
+    flex-wrap: wrap;
+    width: 92px;
+  }
+
+  .view.through .phone-step > :is(.swap, span) {
+    order: -1;
+    width: 100%;
+    padding: 0;
+  }
+}
+
+/* Too narrow for two things beside each other at the top and at the foot. */
+@container (max-width: 340px) {
+  .phone-share {
+    top: 44px;
+  }
+
+  .view:not(.through) .phone-step {
+    bottom: 62px;
+  }
+}
+
+/* Lying on its side */
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .phone-top {
+    height: 45px;
+  }
+
+  /* No narrower than the fields need. */
+  [data-phone] .stage {
+    right: max(46%, 348px);
+    bottom: 0 !important;
+  }
+
+  [data-phone] .drawer {
+    inset: 0 0 0 auto;
+    width: max(46%, 348px);
+    height: auto !important;
+    border-top: 0;
+    border-left: 1px solid #a0a0a0;
+    box-shadow: none;
+  }
+
+  .drawer-handle {
+    display: none;
+  }
+
+  .phone .progress {
+    top: 60px;
+  }
+}
