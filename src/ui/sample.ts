@@ -3,7 +3,7 @@ import type { Outcome, Places } from '../app/session.ts';
 import type { GivenFile, Shades } from '../worker/messages.ts';
 
 const FOLDER = 'sample';
-const MODEL = 'marble_bust.glb';
+export const MODEL = 'marble_bust.glb';
 
 export interface Sample {
   files: GivenFile[];
@@ -17,16 +17,27 @@ export interface StoredPlan extends Omit<Outcome, 'counted' | 'cover' | 'display
   causes: { [K in keyof Outcome['causes']]: Omit<Places, 'positions'> };
 }
 
+/** Pauses before a file that did not come is asked for again, in ms. */
+const AGAIN_AFTER = [500, 2000];
+
+async function load<T>(name: string, read: (response: Response) => Promise<T>): Promise<T> {
+  for (let failed = 0; ; failed++) {
+    try {
+      const response = await fetch(`${FOLDER}/${name}`);
+      if (!response.ok) throw new Error(`${name}: ${response.status}`);
+      return await read(response);
+    } catch (error) {
+      if (failed === AGAIN_AFTER.length) throw error;
+      await new Promise((done) => setTimeout(done, AGAIN_AFTER[failed]));
+    }
+  }
+}
+
 export async function loadSample(): Promise<Sample> {
-  const load = async (name: string) => {
-    const response = await fetch(`${FOLDER}/${name}`);
-    if (!response.ok) throw new Error(`${name}: ${response.status}`);
-    return response;
-  };
   const [model, plan, arrays] = await Promise.all([
-    load(MODEL).then((r) => r.blob()),
-    load('plan.json').then((r) => r.json() as Promise<StoredPlan>),
-    load('plan.bin').then((r) => r.arrayBuffer()),
+    load(MODEL, (r) => r.blob()),
+    load('plan.json', (r) => r.json() as Promise<StoredPlan>),
+    load('plan.bin', (r) => r.arrayBuffer()),
   ]);
   return {
     files: [{ path: MODEL, size: model.size, file: new File([model], MODEL) }],

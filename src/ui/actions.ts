@@ -23,7 +23,7 @@ import { Said, t } from '../text/index.ts';
 import type { GivenFile } from '../worker/messages.ts';
 import { ModelWorker } from './model-worker.ts';
 import { readTexts } from './read-files.ts';
-import { loadSample, type Sample } from './sample.ts';
+import { loadSample, MODEL as SAMPLE, type Sample } from './sample.ts';
 import {
   type Busy,
   type Given,
@@ -74,8 +74,22 @@ export async function flipNormals(): Promise<void> {
 }
 
 export async function openSample(): Promise<void> {
+  get().busy?.cancel();
+  let given = false;
+  const cancel = () => {
+    given = true;
+    set({ busy: null, step: null });
+  };
+  const title = () => t.status.opening(SAMPLE);
+  set({
+    busy: { kind: 'open', title, since: performance.now(), cancel },
+    step: null,
+    problem: null,
+  });
   const sample = await loadSample().catch(() => null);
-  if (!sample) return set({ problem: () => t.problems.sample });
+  // Something else was opened while the sample was on its way.
+  if (given) return;
+  if (!sample) return set({ busy: null, problem: () => t.problems.sample });
   setParams(INITIAL);
   await open(sample.files[0].path, sample.files, 0, { sample });
 }

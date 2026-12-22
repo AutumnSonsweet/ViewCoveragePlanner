@@ -17,6 +17,41 @@ const openPlan = (page: Page, name: string, text: string) =>
     .locator('#plan-file')
     .setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
 
+test('the sample, coming late, does not take the place of a model opened', async ({ page }) => {
+  let go = () => {};
+  const gate = new Promise<void>((resolve) => {
+    go = resolve;
+  });
+  await page.route('**/sample/**', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const app = new Planner(page);
+  await page.goto('./');
+  await expect(page.locator('#progress-title')).toHaveText('正在导入 marble_bust.glb');
+  await expect(app.progress).toBeVisible();
+  await app.import({ name: 'part.glb', bytes: hole });
+  await expect(app.tree).toContainText('part.glb');
+  const answered = page.waitForResponse('**/sample/plan.bin');
+  go();
+  await (await answered).finished();
+  await page.waitForTimeout(1000);
+  await expect(app.tree).toContainText('part.glb');
+  await expect(app.progress).toBeHidden();
+  app.expectQuiet();
+});
+
+test('a sample that does not come at first is asked for again', async ({ page }) => {
+  let asked = 0;
+  await page.route('**/sample/plan.json', (route) =>
+    ++asked < 3 ? route.abort() : route.continue(),
+  );
+  const app = new Planner(page);
+  await app.open();
+  expect(asked).toBe(3);
+  app.expectQuiet(/ERR_FAILED|Failed to load|NS_ERROR/);
+});
+
 test('a plan and its report are saved as the command line writes them, and opened again', async ({
   page,
 }) => {
