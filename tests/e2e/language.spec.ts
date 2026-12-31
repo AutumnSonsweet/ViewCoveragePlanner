@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { Planner } from './page.ts';
 
-const open = async (page: Page) => {
+const open = async (page: Page, url?: string) => {
   const app = new Planner(page);
-  await app.open();
+  await app.open(url);
   return app;
 };
 
@@ -58,6 +58,16 @@ test.describe('with a browser in English', () => {
     await expect(page.locator('#start')).toHaveText('开始规划');
     await expect(other(page)).toHaveText('English');
     await other(page).click();
+    await expect(page.locator('#start')).toHaveText('Plan cameras');
+    app.expectQuiet();
+  });
+
+  test('opens in the language its address asks for, until another is picked', async ({ page }) => {
+    const app = await open(page, './?lang=zh');
+    await expect(page.locator('#start')).toHaveText('开始规划');
+    await other(page).click();
+    await expect(page.locator('#start')).toHaveText('Plan cameras');
+    await page.reload();
     await expect(page.locator('#start')).toHaveText('Plan cameras');
     app.expectQuiet();
   });
